@@ -1,0 +1,13 @@
+{
+  "name": "@erasmus/contracts",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "zod": "4.1.12"
+  }
+}

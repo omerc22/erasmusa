@@ -1,0 +1,7 @@
+# Design system
+
+Use Swiss typographic hierarchy, restrained left-aligned layouts and practical controls. The canonical light, dark and semantic colors live in [mobile theme tokens](../apps/mobile/src/theme.ts). Use semantic coral for social/matching states, sage for verification/success and amber for warning, paired with text or a functional icon. Verify AA contrast for each foreground/background pairing, especially semantic text and chat bubbles. Use a dark readable foreground or a contrasting tint when a semantic fill lacks sufficient contrast with white.
+
+Use Inter for body, Instrument Serif for editorial headings, optional Geist headings and JetBrains Mono for technical values. Phase 02 owns font integration and fallbacks. Use spacing steps 4, 8, 12, 16, 24, 32 and 48, 1px borders, a 4px custom radius maximum and native control exceptions. Prefer system text scaling, safe areas, scrollable layouts, platform touch targets, visible focus and reduced-motion support. Avoid gradients, shadows, glass, decorative movement and filler cards.
+
+Phase 02 establishes public and authenticated Expo Router routes with auth and onboarding represented by discriminated unions. Later screens cover relevant loading, empty, success, error, disabled, offline, validation, focus, long text and missing image behavior. Strings are English keys in a centralized module, with room for later locales. The scaffold uses platform fonts and the system theme.

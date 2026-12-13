@@ -1,0 +1,9 @@
+# Architecture decisions
+
+1. Use a pnpm monorepo with one NestJS modular monolith, an Expo client, a future web staff client and shared contracts/config. Keep feature code inside its owning API module.
+2. Use Node 22, strict TypeScript, NestJS 11, Expo SDK 54 with React Native 0.81/React 19.1, Expo Router 6, Next.js 16 and Zod 4. Keep app React versions workspace-local. Phase 02 selects NativeWind after matching its stable release to Expo and validating native builds. Phase-owned dependencies enter when their first consumer is implemented. [Expo SDK 54 release](https://expo.dev/changelog/sdk-54) · [Nest releases](https://github.com/nestjs/nest/releases) · [Next.js installation](https://nextjs.org/docs/app/getting-started/installation) · [NativeWind setup](https://www.nativewind.dev/docs/getting-started/installation)
+3. Choose Cloud SQL PostgreSQL 16, one database per environment with five namespaces, SQL-first migrations and Prisma introspection starting in Phase 01. Use a scoped proxy for development and Cloud Run connectivity in production.
+4. Use an English-first Expo Router shell with mobile safe areas, exact theme tokens and system theme selection. Defer full typography, flows and design-system integration to their phases.
+5. Keep private access server-only, staff grants separate and privileged access auditable. Use restricted retention exceptions and delete or anonymize personal records.
+
+Open decisions include deployment region, instance sizing and budget, institution/reference data source, Studid eligibility and manual-review evidence criteria, SMTP provider, session and OTP duration, retention periods, SOS jurisdictional directory, disclosures and approval/legal policy, ratings visibility threshold, matching cardinality beyond pair and request constraints, scoring and realtime scaling. Decide these within the owning phases before live usage.

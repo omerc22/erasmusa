@@ -1,0 +1,49 @@
+# erasmusa Caddy Configuration (Windows Server - Standard Ports 80 & 443 Only)
+# Place at: C:\erasmusa\caddy\Caddyfile
+
+{
+	email admin@erasmusa.com
+}
+
+# 1. Production API (HTTPS 443 -> internal PM2 API on 127.0.0.1:4000)
+api.erasmusa.com {
+	encode gzip zstd
+
+	reverse_proxy 127.0.0.1:4000 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
+}
+
+# 2. Production Web Admin SPA (HTTPS 443 -> C:\erasmusa\admin\dist)
+web.erasmusa.com {
+	encode gzip zstd
+	root * C:\erasmus\admin\dist
+
+	try_files {path} /index.html
+	file_server
+}
+
+# 3. Raw EC2 Public IP Fallback on Standard Port 80 (No custom ports)
+:80 {
+	encode gzip zstd
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:4000
+	}
+
+	handle /static/* {
+		reverse_proxy 127.0.0.1:4000
+	}
+
+	handle /health {
+		reverse_proxy 127.0.0.1:4000
+	}
+
+	handle {
+		root * C:\erasmusa\admin\dist
+		try_files {path} /index.html
+		file_server
+	}
+}

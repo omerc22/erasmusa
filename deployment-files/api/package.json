@@ -1,0 +1,8 @@
+{
+  "name": "erasmusa-api-deploy",
+  "private": true,
+  "packageManager": "pnpm@10.24.0",
+  "scripts": {
+    "start": "node apps/api/dist/main.js"
+  }
+}

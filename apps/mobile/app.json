@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "erasmusa",
+    "slug": "erasmusa",
+    "scheme": "erasmusa",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

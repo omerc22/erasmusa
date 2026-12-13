@@ -1,0 +1,21 @@
+{
+  "name": "@erasmus/admin",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname :: --port 3001",
+    "build": "next build",
+    "start": "next start --hostname :: --port 3001",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@erasmus/shared": "workspace:*",
+    "next": "16.0.10",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0",
+    "@types/react-dom": "~19.2.0",
+    "@types/node": "22.18.13"
+  }
+}

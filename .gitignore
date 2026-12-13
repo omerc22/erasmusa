@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.next/
+.expo/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+!.env.development
+!.env.production.example
+certs/*.pem
+apps/api/storage/city-photos/*
+!apps/api/storage/city-photos/.gitkeep
+master-test-la.pdf
