@@ -37,6 +37,20 @@ const PexelsSearchResponseSchema = z.object({
   ),
 });
 
+const WikipediaSummarySchema = z.object({
+  title: z.string().optional(),
+  originalimage: z
+    .object({
+      source: z.url(),
+    })
+    .optional(),
+  thumbnail: z
+    .object({
+      source: z.url(),
+    })
+    .optional(),
+});
+
 const MAX_DOWNLOADED_PHOTO_BYTES = 8 * 1024 * 1024; // 8 MB safety bound
 
 /**
@@ -171,9 +185,66 @@ export class CityPhotoService {
     city: string,
     slug: string,
   ): Promise<CityPhotoResponse> {
+    const pexelsResult = await this.tryFetchFromPexels(city);
+    const candidate = pexelsResult ?? (await this.tryFetchFromWikimedia(city));
+
+    if (candidate === null) {
+      return this.buildPlaceholderResponse(city, slug);
+    }
+
+    try {
+      const imageResponse = await this.fetchFn(candidate.downloadUrl, {
+        method: 'GET',
+        headers: {
+          'User-Agent': 'erasmusa/1.0 (https://erasmusa.com)',
+        },
+      });
+      if (!imageResponse.ok) {
+        return this.buildPlaceholderResponse(city, slug);
+      }
+
+      const imageArrayBuffer = await imageResponse.arrayBuffer();
+      if (
+        imageArrayBuffer.byteLength === 0 ||
+        imageArrayBuffer.byteLength > MAX_DOWNLOADED_PHOTO_BYTES
+      ) {
+        return this.buildPlaceholderResponse(city, slug);
+      }
+
+      const imageBuffer = Buffer.from(imageArrayBuffer);
+      const metaPayload = CityPhotoMetaFileSchema.parse({
+        city,
+        photographer: candidate.photographer,
+        source: candidate.source,
+      });
+
+      const { imagePath, metaPath } = this.getPaths(slug);
+      await mkdir(this.storageDir, { recursive: true });
+      await writeFile(imagePath, imageBuffer);
+      await writeFile(metaPath, JSON.stringify(metaPayload, null, 2), 'utf8');
+
+      return CityPhotoResponseSchema.parse({
+        city,
+        slug,
+        imageUrl: `/static/city-photos/${slug}.jpg`,
+        photographer: metaPayload.photographer,
+        source: metaPayload.source,
+        cached: false,
+        isPlaceholder: false,
+      });
+    } catch {
+      return this.buildPlaceholderResponse(city, slug);
+    }
+  }
+
+  private async tryFetchFromPexels(city: string): Promise<{
+    readonly downloadUrl: string;
+    readonly photographer: string;
+    readonly source: 'pexels';
+  } | null> {
     const apiKey = this.config.PEXELS_API_KEY;
     if (!apiKey) {
-      return this.buildPlaceholderResponse(city, slug);
+      return null;
     }
 
     try {
@@ -190,18 +261,18 @@ export class CityPhotoService {
       });
 
       if (!searchResponse.ok) {
-        return this.buildPlaceholderResponse(city, slug);
+        return null;
       }
 
       const rawJson: unknown = await searchResponse.json();
       const parsed = PexelsSearchResponseSchema.safeParse(rawJson);
       if (!parsed.success || parsed.data.photos.length === 0) {
-        return this.buildPlaceholderResponse(city, slug);
+        return null;
       }
 
       const topPhoto = parsed.data.photos[0];
       if (!topPhoto) {
-        return this.buildPlaceholderResponse(city, slug);
+        return null;
       }
 
       const downloadUrl =
@@ -210,46 +281,58 @@ export class CityPhotoService {
         topPhoto.src.large ??
         topPhoto.src.original;
       if (!downloadUrl) {
-        return this.buildPlaceholderResponse(city, slug);
+        return null;
       }
 
-      const imageResponse = await this.fetchFn(downloadUrl, { method: 'GET' });
-      if (!imageResponse.ok) {
-        return this.buildPlaceholderResponse(city, slug);
-      }
-
-      const imageArrayBuffer = await imageResponse.arrayBuffer();
-      if (
-        imageArrayBuffer.byteLength === 0 ||
-        imageArrayBuffer.byteLength > MAX_DOWNLOADED_PHOTO_BYTES
-      ) {
-        return this.buildPlaceholderResponse(city, slug);
-      }
-
-      const imageBuffer = Buffer.from(imageArrayBuffer);
-      const photographer = topPhoto.photographer ?? 'Pexels contributor';
-      const metaPayload = CityPhotoMetaFileSchema.parse({
-        city,
-        photographer,
+      return {
+        downloadUrl,
+        photographer: topPhoto.photographer ?? 'Pexels contributor',
         source: 'pexels',
-      });
-
-      const { imagePath, metaPath } = this.getPaths(slug);
-      await mkdir(this.storageDir, { recursive: true });
-      await writeFile(imagePath, imageBuffer);
-      await writeFile(metaPath, JSON.stringify(metaPayload, null, 2), 'utf8');
-
-      return CityPhotoResponseSchema.parse({
-        city,
-        slug,
-        imageUrl: `/static/city-photos/${slug}.jpg`,
-        photographer: metaPayload.photographer,
-        source: 'pexels',
-        cached: false,
-        isPlaceholder: false,
-      });
+      };
     } catch {
-      return this.buildPlaceholderResponse(city, slug);
+      return null;
+    }
+  }
+
+  private async tryFetchFromWikimedia(city: string): Promise<{
+    readonly downloadUrl: string;
+    readonly photographer: string;
+    readonly source: 'wikimedia';
+  } | null> {
+    try {
+      const summaryUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(
+        city.trim(),
+      )}`;
+      const response = await this.fetchFn(summaryUrl, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'erasmusa/1.0 (https://erasmusa.com)',
+        },
+      });
+      if (!response.ok) {
+        return null;
+      }
+
+      const rawJson: unknown = await response.json();
+      const parsed = WikipediaSummarySchema.safeParse(rawJson);
+      if (!parsed.success) {
+        return null;
+      }
+
+      const downloadUrl =
+        parsed.data.thumbnail?.source ?? parsed.data.originalimage?.source;
+      if (!downloadUrl) {
+        return null;
+      }
+
+      return {
+        downloadUrl,
+        photographer: 'Wikimedia Commons',
+        source: 'wikimedia',
+      };
+    } catch {
+      return null;
     }
   }
 }

@@ -253,7 +253,7 @@ test('GET/PATCH /profile updates district, interests, display name privacy, and 
   assert.equal(initial.authState.status, 'authenticated');
   assert.equal(
     initial.authState.user.avatarUrl,
-    `https://media.erasmusa.local/avatars/${h.userId}.webp`,
+    `http://127.0.0.1:3000/static/avatars/${h.userId}.webp`,
   );
 
   // Backup phone matching existing encrypted primary phone must be rejected with 400

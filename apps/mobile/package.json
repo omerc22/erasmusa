@@ -4,7 +4,8 @@
   "main": "expo-router/entry",
   "scripts": {
     "dev": "expo start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eas-build-post-install": "pnpm --filter @erasmus/shared build"
   },
   "dependencies": {
     "@erasmus/shared": "workspace:*",

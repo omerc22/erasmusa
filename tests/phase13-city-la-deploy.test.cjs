@@ -132,26 +132,53 @@ test('CityPhotoService fetches Pexels once, persists image + metadata to disk, a
   }
 });
 
-test('CityPhotoService falls back cleanly to placeholder when PEXELS_API_KEY is missing', async () => {
+test('CityPhotoService falls back to key-free Wikimedia when PEXELS_API_KEY is missing and to placeholder on network error', async () => {
   const tempDir = mkdtempSync(join(tmpdir(), 'erasmusa-city-fallback-'));
   try {
-    let fetchCalled = false;
+    const fakeJpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
     const config = createTestConfig();
-    const service = new CityPhotoService(
+    const wikiService = new CityPhotoService(
       config,
-      async () => {
-        fetchCalled = true;
-        throw new Error('Should not call network without PEXELS_API_KEY');
+      async (url) => {
+        if (url.startsWith('https://en.wikipedia.org/api/rest_v1/page/summary/')) {
+          return new Response(
+            JSON.stringify({
+              title: 'Istanbul',
+              thumbnail: {
+                source: 'https://upload.wikimedia.org/istanbul-thumb.jpg',
+              },
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        if (url === 'https://upload.wikimedia.org/istanbul-thumb.jpg') {
+          return new Response(fakeJpeg, {
+            status: 200,
+            headers: { 'Content-Type': 'image/jpeg' },
+          });
+        }
+        throw new Error(`Unexpected URL: ${url}`);
       },
       tempDir,
     );
 
-    const res = await service.getCityPhoto('İstanbul');
-    assert.equal(fetchCalled, false);
-    assert.equal(res.slug, 'istanbul');
-    assert.equal(res.imageUrl, null);
-    assert.equal(res.source, 'placeholder');
-    assert.equal(res.isPlaceholder, true);
+    const wikiRes = await wikiService.getCityPhoto('İstanbul');
+    assert.equal(wikiRes.slug, 'istanbul');
+    assert.equal(wikiRes.imageUrl, '/static/city-photos/istanbul.jpg');
+    assert.equal(wikiRes.source, 'wikimedia');
+    assert.equal(wikiRes.isPlaceholder, false);
+
+    // Offline / upstream failure -> clean placeholder fallback
+    const offlineService = new CityPhotoService(
+      config,
+      async () => new Response('Not Found', { status: 404 }),
+      tempDir,
+    );
+    const offlineRes = await offlineService.getCityPhoto('UnknownTownXYZ');
+    assert.equal(offlineRes.slug, 'unknowntownxyz');
+    assert.equal(offlineRes.imageUrl, null);
+    assert.equal(offlineRes.source, 'placeholder');
+    assert.equal(offlineRes.isPlaceholder, true);
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }

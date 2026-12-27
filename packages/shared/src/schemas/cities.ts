@@ -89,7 +89,7 @@ export type CityPhotoQuery = z.infer<typeof CityPhotoQuerySchema>;
 export const CityPhotoMetaFileSchema = z.strictObject({
   city: z.string().trim().min(1).max(120),
   photographer: z.string().trim().min(1).max(160),
-  source: z.enum(['pexels', 'placeholder']),
+  source: z.enum(['pexels', 'wikimedia', 'placeholder']),
 });
 export type CityPhotoMetaFile = z.infer<typeof CityPhotoMetaFileSchema>;
 
@@ -98,7 +98,7 @@ export const CityPhotoResponseSchema = z.strictObject({
   slug: z.string().min(1).max(80),
   imageUrl: z.string().min(1).max(512).nullable(),
   photographer: z.string().min(1).max(160).nullable(),
-  source: z.enum(['pexels', 'placeholder']),
+  source: z.enum(['pexels', 'wikimedia', 'placeholder']),
   cached: z.boolean(),
   isPlaceholder: z.boolean(),
 });

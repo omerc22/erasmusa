@@ -4,8 +4,8 @@ type AppEnvironmentName = 'dev' | 'staging' | 'prod';
 
 const DEFAULT_API_URLS: Record<AppEnvironmentName, string> = {
   dev: 'http://localhost:3000',
-  staging: 'https://staging-api.erasmusa.app',
-  prod: 'https://api.erasmusa.app',
+  staging: 'https://staging-api.erasmusa.com',
+  prod: 'https://api.erasmusa.com',
 };
 
 function resolveAppEnv(): AppEnvironmentName {
@@ -34,9 +34,17 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     slug: 'erasmusa',
     scheme: 'erasmusa',
     version: '1.0.0',
+    icon: './assets/icon.png',
     userInterfaceStyle: 'automatic',
+    description:
+      'Trusted Erasmus incoming student and local buddy matching platform by erasmusa org.',
     android: {
       package: 'com.erasmusa.app',
+      softwareKeyboardLayoutMode: 'resize',
+      adaptiveIcon: {
+        foregroundImage: './assets/adaptive-icon.png',
+        backgroundColor: '#2667C9',
+      },
     },
     ios: {
       bundleIdentifier: 'com.erasmusa.app',
@@ -48,6 +56,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     extra: {
       appEnv,
       apiUrl,
+      organization: 'erasmusa org.',
+      eas: {
+        projectId: 'fa61033f-7110-4744-814d-83df1e5b0f49',
+      },
     },
   };
 };

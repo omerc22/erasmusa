@@ -11,4 +11,7 @@ dist/
 certs/*.pem
 apps/api/storage/city-photos/*
 !apps/api/storage/city-photos/.gitkeep
+uploads/
+apps/api/uploads/
+deployment-files.zip
 master-test-la.pdf

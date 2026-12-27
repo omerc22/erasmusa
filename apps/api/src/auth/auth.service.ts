@@ -34,6 +34,7 @@ import {
   OBJECT_STORAGE_PORT,
   type ObjectStoragePort,
 } from '../security/storage.port.js';
+import { resolvePublicAvatarUrl } from '../profile/avatar-sanitizer.js';
 import { TokenService } from '../security/tokens.js';
 
 function isPgUniqueViolation(error: unknown): boolean {
@@ -122,7 +123,7 @@ export function buildAuthState(
         goals: profile.goals,
         avatarUrl:
           profile.avatar_storage_key !== null
-            ? `https://media.erasmusa.local/${profile.avatar_storage_key}`
+            ? resolvePublicAvatarUrl(profile.avatar_storage_key)
             : null,
       },
     });

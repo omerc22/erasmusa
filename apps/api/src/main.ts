@@ -80,6 +80,20 @@ async function bootstrap() {
     }),
   );
 
+  const avatarsDir = resolve(process.cwd(), 'uploads/avatars');
+  mkdirSync(avatarsDir, { recursive: true });
+  expressApp.use(
+    '/static/avatars',
+    express.static(avatarsDir, {
+      maxAge: '1d',
+      etag: true,
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      },
+    }),
+  );
+
   const dbManager = app.get<DbTransactionManager>(DB_MANAGER_TOKEN);
   registerRootHealthRoute(expressApp, dbManager);
 

@@ -9,6 +9,7 @@ export default tseslint.config(
       '**/.next/**',
       '**/.expo/**',
       '**/next-env.d.ts',
+      'deployment-files/**',
       'tests/**/*.cjs',
       'scripts/**/*.cjs',
     ],
