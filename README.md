@@ -54,7 +54,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 4. Fill in `DATABASE_URL` (with `?sslmode=require`), `SMTP_*` settings, and `STUDID_*` settings in `apps/api/.env`. If connecting to AWS RDS with certificate verification, place the RDS CA bundle at `apps/api/certs/global-bundle.pem` and keep `DATABASE_CA_CERT_PATH=./certs/global-bundle.pem`.
 
-5. Apply the database schema to PostgreSQL and verify connectivity:
+5. Apply `database/schema.sql` to PostgreSQL and verify connectivity:
 
 ```sh
 pnpm db:apply-schema
